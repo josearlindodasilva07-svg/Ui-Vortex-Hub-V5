@@ -1,4 +1,4 @@
--- // ZyronX UI Library (Core Engine) - ESTILO VORTEX COM SLIDER DE TAMANHO
+-- // ZyronX UI Library (Core Engine) - ESTILO VORTEX COM GLOW
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local CoreGui = game:GetService("CoreGui")
@@ -17,11 +17,6 @@ local CardColor = Color3.fromRGB(25, 25, 30)        -- Cinza escuro
 local HoverColor = Color3.fromRGB(45, 45, 50)       -- Cinza médio
 local TextColor = Color3.fromRGB(255, 255, 255)     -- Branco
 local SubTextColor = Color3.fromRGB(170, 170, 170)  -- Cinza claro
-
--- ============================================================
--- VARIÁVEL GLOBAL DE TAMANHO
--- ============================================================
-_G.UIScale = 1.0
 
 -- // Utility: File System Mock Overrides
 local _isfolder = isfolder or function() return true end
@@ -289,15 +284,12 @@ function Library:CreateWindow(options)
         Btn.MouseButton1Click:Connect(function() OpenInfoWindow(data) end)
     end
 
-    -- Main Frame com GLOW
+    -- Main Frame com GLOW (borda iluminada)
     local MainFrame = Create("Frame", {Parent = ScreenGui, BackgroundColor3 = BackgroundColor, Size = UDim2.new(0, 650, 0, 420), Position = UDim2.new(0.5, 0, 0.5, 0), AnchorPoint = Vector2.new(0.5, 0.5), ClipsDescendants = true, BackgroundTransparency = 1, Active = true})
-    
-    -- UIScale principal para controlar o tamanho da GUI
-    local MainUIScale = Create("UIScale", {Parent = MainFrame, Scale = _G.UIScale})
-    
+    local MainScale = Create("UIScale", {Parent = MainFrame, Scale = 0.8})
     Create("UICorner", {Parent = MainFrame, CornerRadius = UDim.new(0, 8)})
     
-    -- GLOW / BORDA ILUMINADA
+    -- GLOW / BORDA ILUMINADA (efeito Vortex)
     local GlowStroke = Create("UIStroke", {Parent = MainFrame, Color = AccentColor, Thickness = 2, Transparency = 0.3})
     local GlowGradient = Create("UIGradient", {Parent = GlowStroke, Color = ColorSequence.new({
         ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
@@ -305,6 +297,7 @@ function Library:CreateWindow(options)
         ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 255, 255))
     }), Rotation = 0})
     
+    -- Animação do GLOW (gira)
     task.spawn(function()
         while GlowStroke and GlowStroke.Parent do
             TweenService:Create(GlowGradient, TweenInfo.new(3, Enum.EasingStyle.Linear), {Rotation = GlowGradient.Rotation + 360}):Play()
@@ -312,6 +305,7 @@ function Library:CreateWindow(options)
         end
     end)
     
+    Tween(MainScale, {Scale = 1}, 0.5)
     Tween(MainFrame, {BackgroundTransparency = 0}, 0.5)
 
     -- Bottom Bar
@@ -324,7 +318,7 @@ function Library:CreateWindow(options)
     RunService.RenderStepped:Connect(function()
         if MainFrame and MainFrame.Visible then
             BottomDragHitbox.Visible = true
-            local currentScale = MainUIScale.Scale
+            local currentScale = MainScale.Scale
             local frameHeight = 420 * currentScale
             local frameWidth = 650 * currentScale
             BottomDragHitbox.Position = UDim2.new(MainFrame.Position.X.Scale, MainFrame.Position.X.Offset, MainFrame.Position.Y.Scale, MainFrame.Position.Y.Offset + (frameHeight / 2) + 20)
@@ -346,7 +340,7 @@ function Library:CreateWindow(options)
         titleOffsetX = 8 + logoSize + 8
     end
 
-    -- Logo VORTEX
+    -- Logo VORTEX (branco)
     local LogoDot = Create("Frame", {Parent = TopBar, BackgroundColor3 = AccentColor, Size = UDim2.new(0, 22, 0, 22), Position = UDim2.new(0, 8, 0.5, -11)})
     Create("UICorner", {Parent = LogoDot, CornerRadius = UDim.new(1, 0)})
     Create("TextLabel", {Parent = LogoDot, Text = "V", Font = Enum.Font.GothamBlack, TextSize = 13, TextColor3 = Color3.fromRGB(0,0,0), BackgroundTransparency = 1, Size = UDim2.new(1,0,1,0)})
@@ -356,53 +350,7 @@ function Library:CreateWindow(options)
     local Title = Create("TextLabel", {Parent = TitleContainer, Text = hubName, Font = Enum.Font.GothamBold, TextSize = 14, TextColor3 = TextColor, BackgroundTransparency = 1, Position = UDim2.new(0, 0, 0, 5), Size = UDim2.new(1, 0, 0, 16), TextXAlignment = Enum.TextXAlignment.Left})
     local Subtitle = Create("TextLabel", {Parent = TitleContainer, Text = subText, Font = Enum.Font.Gotham, TextSize = 10, TextColor3 = subColor, BackgroundTransparency = 1, Position = UDim2.new(0, 0, 0, 22), Size = UDim2.new(1, 0, 0, 12), TextXAlignment = Enum.TextXAlignment.Left})
 
-    -- ============================================================
-    -- SLIDER DE TAMANHO DA GUI (na TopBar)
-    -- ============================================================
-    local SizeSliderFrame = Create("Frame", {Parent = TopBar, BackgroundTransparency = 1, Size = UDim2.new(0, 120, 0, 26), Position = UDim2.new(0.5, 0, 0.5, -13)})
-    
-    local SizeIcon = Create("TextLabel", {Parent = SizeSliderFrame, Text = "🔍", Font = Enum.Font.Gotham, TextSize = 12, TextColor3 = SubTextColor, BackgroundTransparency = 1, Size = UDim2.new(0, 20, 1, 0), Position = UDim2.new(0, 0, 0, 0), TextXAlignment = Enum.TextXAlignment.Center})
-    
-    local SizeTrack = Create("Frame", {Parent = SizeSliderFrame, BackgroundColor3 = Color3.fromRGB(45, 45, 50), Size = UDim2.new(1, -55, 0, 4), Position = UDim2.new(0, 22, 0.5, -2)})
-    Create("UICorner", {Parent = SizeTrack, CornerRadius = UDim.new(1, 0)})
-    
-    local SizeFill = Create("Frame", {Parent = SizeTrack, BackgroundColor3 = AccentColor, Size = UDim2.new((_G.UIScale - 0.5) / 1.5, 0, 1, 0)})
-    Create("UICorner", {Parent = SizeFill, CornerRadius = UDim.new(1, 0)})
-    
-    local SizeKnob = Create("Frame", {Parent = SizeFill, BackgroundColor3 = Color3.fromRGB(255,255,255), Size = UDim2.new(0, 10, 0, 10), Position = UDim2.new(1, -5, 0.5, -5)})
-    Create("UICorner", {Parent = SizeKnob, CornerRadius = UDim.new(1, 0)})
-    
-    local SizeValue = Create("TextLabel", {Parent = SizeSliderFrame, Text = math.floor(_G.UIScale * 100) .. "%", Font = Enum.Font.Gotham, TextSize = 9, TextColor3 = TextColor, BackgroundTransparency = 1, Size = UDim2.new(0, 30, 1, 0), Position = UDim2.new(1, -32, 0, 0), TextXAlignment = Enum.TextXAlignment.Right})
-    
-    local draggingSize = false
-    local function UpdateSize(input)
-        local pos = math.clamp((input.Position.X - SizeTrack.AbsolutePosition.X) / SizeTrack.AbsoluteSize.X, 0, 1)
-        local newScale = 0.5 + (pos * 1.5) -- 0.5 a 2.0
-        _G.UIScale = newScale
-        MainUIScale.Scale = newScale
-        SizeFill.Size = UDim2.new(pos, 0, 1, 0)
-        SizeValue.Text = math.floor(newScale * 100) .. "%"
-    end
-    
-    SizeKnob.InputBegan:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-            draggingSize = true
-        end
-    end)
-    
-    UserInputService.InputEnded:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-            draggingSize = false
-        end
-    end)
-    
-    UserInputService.InputChanged:Connect(function(input)
-        if draggingSize and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-            UpdateSize(input)
-        end
-    end)
-
-    local SearchBar = Create("Frame", {Parent = TopBar, BackgroundColor3 = CardColor, Size = UDim2.new(0, 180, 0, 26), Position = UDim2.new(0.72, 0, 0.5, -13)})
+    local SearchBar = Create("Frame", {Parent = TopBar, BackgroundColor3 = CardColor, Size = UDim2.new(0, 250, 0, 26), Position = UDim2.new(0, 180, 0.5, -13)})
     Create("UICorner", {Parent = SearchBar, CornerRadius = UDim.new(0, 6)})
     local SearchIcon = Create("ImageLabel", {Parent = SearchBar, BackgroundTransparency = 1, Image = "rbxassetid://6031154871", ImageColor3 = SubTextColor, Size = UDim2.new(0, 14, 0, 14), Position = UDim2.new(0, 8, 0.5, -7)})
     local SearchInput = Create("TextBox", {Parent = SearchBar, BackgroundTransparency = 1, Size = UDim2.new(1, -30, 1, 0), Position = UDim2.new(0, 30, 0, 0), Font = Enum.Font.Gotham, TextSize = 12, TextColor3 = TextColor, PlaceholderText = "Search..", TextXAlignment = Enum.TextXAlignment.Left, ClearTextOnFocus = false})
@@ -443,7 +391,7 @@ function Library:CreateWindow(options)
     end
 
     MinBtn.MouseButton1Click:Connect(function()
-        Tween(MainUIScale, {Scale = 0}, 0.4)
+        Tween(MainScale, {Scale = 0}, 0.4)
         Tween(MainFrame, {BackgroundTransparency = 1}, 0.4)
         Tween(FloatingBottomBar, {BackgroundTransparency = 1}, 0.4)
         Tween(BottomBarStroke, {Transparency = 1}, 0.4)
@@ -471,7 +419,7 @@ function Library:CreateWindow(options)
         Sphere.Visible = false
         MainFrame.Visible = true
         BottomDragHitbox.Visible = true
-        Tween(MainUIScale, {Scale = _G.UIScale}, 0.4)
+        Tween(MainScale, {Scale = 1}, 0.4)
         Tween(MainFrame, {BackgroundTransparency = Window.CurrentTransparency}, 0.4)
         Tween(FloatingBottomBar, {BackgroundTransparency = Window.CurrentTransparency > 0 and 0.2 or 0}, 0.4)
         Tween(BottomBarStroke, {Transparency = 0}, 0.4)
@@ -512,7 +460,7 @@ function Library:CreateWindow(options)
         Tween(PopupText, {TextTransparency = 1}, 0.3)
         Tween(YesBtn, {BackgroundTransparency = 1, TextTransparency = 1}, 0.3)
         Tween(NoBtn, {BackgroundTransparency = 1, TextTransparency = 1}, 0.3)
-        Tween(MainUIScale, {Scale = 0.8}, 0.3)
+        Tween(MainScale, {Scale = 0.8}, 0.3)
         Tween(MainFrame, {BackgroundTransparency = 1}, 0.3)
         Tween(FloatingBottomBar, {BackgroundTransparency = 1}, 0.3)
         Tween(BottomBarStroke, {Transparency = 1}, 0.3)
